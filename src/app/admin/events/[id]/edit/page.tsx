@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { updateEventAction } from "@/actions/event-actions";
 import { EventForm } from "@/components/forms/event-form";
 import { PageHeader } from "@/components/ui/page-header";
-import { getEventForEdit } from "@/db/queries";
+import { getEventForEdit, getHostUsers } from "@/db/queries";
 import { toDateTimeLocalValue } from "@/lib/format";
 
 export default async function EditEventPage({
@@ -17,6 +17,8 @@ export default async function EditEventPage({
   if (!event) {
     notFound();
   }
+
+  const hostOptions = await getHostUsers(event.hostUserId);
 
   const action = updateEventAction.bind(null, event.id);
 
@@ -40,8 +42,10 @@ export default async function EditEventPage({
           locationNotes: event.locationNotes,
           locationLatitude: event.locationLatitude,
           locationLongitude: event.locationLongitude,
+          hostUserId: event.hostUserId,
           status: event.status,
         }}
+        hostOptions={hostOptions}
       />
     </div>
   );

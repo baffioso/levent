@@ -33,6 +33,7 @@ export default async function AdminEventsPage() {
                 <td className="px-4 py-4">
                   <div className="font-medium text-slate-950">{event.title}</div>
                   <div className="text-slate-500">{event.locationName}</div>
+                  {event.hostName ? <div className="text-slate-500">Host: {event.hostName}</div> : null}
                 </td>
                 <td className="px-4 py-4 text-slate-600">{formatDateRange(event.startsAt, event.endsAt)}</td>
                 <td className="px-4 py-4">

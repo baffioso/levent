@@ -33,6 +33,7 @@ export default async function SeriesPage() {
                   <p className="text-sm text-slate-600">
                     {item.startDate} to {item.endDate}
                   </p>
+                  {item.hostName ? <p className="text-sm text-slate-600">Host: {item.hostName}</p> : null}
                   <p className="text-sm text-slate-500">Generated events: {item.generatedCount}</p>
                 </div>
 

@@ -27,6 +27,7 @@ It is designed for small societies or clubs that need:
 - attend an event
 - cancel attendance
 - view "My events"
+- see the assigned host for an event
 - view event location on an interactive map
 - edit their own name and email
 - change their own password
@@ -36,10 +37,12 @@ It is designed for small societies or clubs that need:
 - edit or cancel events
 - create recurring weekly series
 - generate missing occurrences from a series
+- assign a host to events and recurring series
 - search addresses with OSM Nominatim
 - place event and recurring-series locations on a MapLibre map
 - view attendee lists
 - create users
+- mark users as available hosts
 - edit existing users' names and email addresses
 - search and filter the users table
 - activate / deactivate users
@@ -112,7 +115,7 @@ Open:
 After seeding:
 
 - Admin: `admin@paddleclub.test` / `password123`
-- Member: `member@paddleclub.test` / `password123`
+- Member/Host: `member@paddleclub.test` / `password123`
 
 ## Useful scripts
 
@@ -124,7 +127,7 @@ npm run lint
 npm run db:generate
 npm run db:migrate
 npm run db:seed
-npm run user:create -- --name "Jane Doe" --email jane@example.com --password secret123
+npm run user:create -- --name "Jane Doe" --email jane@example.com --password secret123 [--host]
 ```
 
 ## Create additional users
@@ -132,7 +135,7 @@ npm run user:create -- --name "Jane Doe" --email jane@example.com --password sec
 Example:
 
 ```bash
-npm run user:create -- --name "Alex Member" --email alex@example.com --password secret123
+npm run user:create -- --name "Alex Member" --email alex@example.com --password secret123 --host
 npm run user:create -- --name "Chris Admin" --email admin2@example.com --password secret123 --role admin
 ```
 

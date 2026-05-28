@@ -40,6 +40,7 @@ export default async function EditUserPage({
         values={{
           name: user.name,
           email: user.email,
+          canHost: user.canHost,
         }}
       />
     </div>

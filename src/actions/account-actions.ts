@@ -9,7 +9,7 @@ import { users } from "@/db/schema";
 import type { FormState } from "@/lib/action-state";
 import { writeAuditLog } from "@/lib/audit";
 import { requireUser } from "@/lib/session";
-import { editUserSchema } from "@/lib/validations";
+import { editOwnProfileSchema } from "@/lib/validations";
 
 function flattenFormErrors(error: { flatten: () => { fieldErrors: Record<string, string[] | undefined> } }) {
   return error.flatten().fieldErrors;
@@ -21,7 +21,7 @@ export async function updateOwnProfileAction(
 ): Promise<FormState> {
   const currentUser = await requireUser();
 
-  const parsed = editUserSchema.safeParse(Object.fromEntries(formData.entries()));
+  const parsed = editOwnProfileSchema.safeParse(Object.fromEntries(formData.entries()));
 
   if (!parsed.success) {
     return {

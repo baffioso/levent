@@ -3,6 +3,7 @@ import { format } from "date-fns";
 import { createEventAction } from "@/actions/event-actions";
 import { EventForm } from "@/components/forms/event-form";
 import { PageHeader } from "@/components/ui/page-header";
+import { getHostUsers } from "@/db/queries";
 
 function defaultDateTime(offsetHours: number) {
   const value = new Date();
@@ -11,7 +12,9 @@ function defaultDateTime(offsetHours: number) {
   return format(value, "yyyy-MM-dd'T'HH:mm");
 }
 
-export default function NewEventPage() {
+export default async function NewEventPage() {
+  const hostOptions = await getHostUsers();
+
   return (
     <div className="space-y-8">
       <PageHeader
@@ -32,8 +35,10 @@ export default function NewEventPage() {
           locationNotes: "",
           locationLatitude: null,
           locationLongitude: null,
+          hostUserId: null,
           status: "scheduled",
         }}
+        hostOptions={hostOptions}
       />
     </div>
   );

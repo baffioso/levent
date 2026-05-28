@@ -7,7 +7,7 @@ export default function NewUserPage() {
     <div className="space-y-8">
       <PageHeader
         title="Create user"
-        description="Add a new member or admin who can sign in to the club app. New users must change their password on first login."
+        description="Add a new member or admin who can sign in to the club app. New users must change their password on first login. Users can also be marked as hosts."
       />
 
       <UserForm
@@ -17,6 +17,7 @@ export default function NewUserPage() {
           name: "",
           email: "",
           role: "member",
+          canHost: false,
         }}
       />
     </div>

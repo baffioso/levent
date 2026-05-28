@@ -36,6 +36,7 @@ export const users = sqliteTable(
       .$type<"admin" | "member">()
       .notNull()
       .default("member"),
+    canHost: integer("can_host", { mode: "boolean" }).notNull().default(false),
     active: integer("active", { mode: "boolean" }).notNull().default(true),
     createdAt: integer("created_at", { mode: "timestamp_ms" })
       .notNull()
@@ -70,6 +71,9 @@ export const recurrenceSeries = sqliteTable(
     createdByUserId: text("created_by_user_id")
       .notNull()
       .references(() => users.id, { onDelete: "restrict" }),
+    hostUserId: text("host_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
     createdAt: integer("created_at", { mode: "timestamp_ms" })
       .notNull()
       .$defaultFn(() => new Date()),
@@ -78,7 +82,10 @@ export const recurrenceSeries = sqliteTable(
       .$defaultFn(() => new Date())
       .$onUpdateFn(() => new Date()),
   },
-  (table) => [index("series_creator_idx").on(table.createdByUserId)],
+  (table) => [
+    index("series_creator_idx").on(table.createdByUserId),
+    index("series_host_idx").on(table.hostUserId),
+  ],
 );
 
 export const events = sqliteTable(
@@ -103,6 +110,9 @@ export const events = sqliteTable(
     createdByUserId: text("created_by_user_id")
       .notNull()
       .references(() => users.id, { onDelete: "restrict" }),
+    hostUserId: text("host_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
     recurrenceSeriesId: text("recurrence_series_id").references(
       () => recurrenceSeries.id,
       { onDelete: "set null" },
@@ -120,6 +130,7 @@ export const events = sqliteTable(
     index("events_status_idx").on(table.status),
     index("events_series_idx").on(table.recurrenceSeriesId),
     index("events_creator_idx").on(table.createdByUserId),
+    index("events_host_idx").on(table.hostUserId),
   ],
 );
 
@@ -172,8 +183,10 @@ export const auditLogs = sqliteTable(
 
 export const usersRelations = relations(users, ({ many }) => ({
   eventsCreated: many(events),
+  eventsHosted: many(events, { relationName: "eventHost" }),
   attendance: many(eventAttendees),
   recurrenceSeriesCreated: many(recurrenceSeries),
+  recurrenceSeriesHosted: many(recurrenceSeries, { relationName: "seriesHost" }),
 }));
 
 export const recurrenceSeriesRelations = relations(
@@ -183,6 +196,11 @@ export const recurrenceSeriesRelations = relations(
       fields: [recurrenceSeries.createdByUserId],
       references: [users.id],
     }),
+    host: one(users, {
+      relationName: "seriesHost",
+      fields: [recurrenceSeries.hostUserId],
+      references: [users.id],
+    }),
     events: many(events),
   }),
 );
@@ -190,6 +208,11 @@ export const recurrenceSeriesRelations = relations(
 export const eventsRelations = relations(events, ({ one, many }) => ({
   createdBy: one(users, {
     fields: [events.createdByUserId],
+    references: [users.id],
+  }),
+  host: one(users, {
+    relationName: "eventHost",
+    fields: [events.hostUserId],
     references: [users.id],
   }),
   recurrenceSeries: one(recurrenceSeries, {

@@ -44,6 +44,7 @@ export function buildOccurrencesFromSeries(series: Series) {
       locationNotes: series.locationNotes,
       locationLatitude: series.locationLatitude,
       locationLongitude: series.locationLongitude,
+      hostUserId: series.hostUserId,
     };
   });
 }

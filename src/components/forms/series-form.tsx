@@ -18,6 +18,7 @@ type SeriesFormValues = {
   locationNotes: string;
   locationLatitude?: number | null;
   locationLongitude?: number | null;
+  hostUserId?: string | null;
   startDate: string;
   endDate: string;
 };
@@ -26,9 +27,10 @@ type SeriesFormProps = {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   submitLabel: string;
   values: SeriesFormValues;
+  hostOptions: Array<{ id: string; name: string; email: string }>;
 };
 
-export function SeriesForm({ action, submitLabel, values }: SeriesFormProps) {
+export function SeriesForm({ action, submitLabel, values, hostOptions }: SeriesFormProps) {
   const [state, formAction] = useActionState(action, INITIAL_FORM_STATE);
 
   return (
@@ -178,6 +180,27 @@ export function SeriesForm({ action, submitLabel, values }: SeriesFormProps) {
             rows={3}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-sky-500 focus:outline-none"
           />
+        </div>
+
+        <div className="space-y-2 md:col-span-2">
+          <label htmlFor="hostUserId" className="text-sm font-medium text-slate-700">
+            Default host
+          </label>
+          <select
+            id="hostUserId"
+            name="hostUserId"
+            defaultValue={values.hostUserId ?? ""}
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-sky-500 focus:outline-none"
+          >
+            <option value="">No host assigned</option>
+            {hostOptions.map((host) => (
+              <option key={host.id} value={host.id}>
+                {host.name} ({host.email})
+              </option>
+            ))}
+          </select>
+          <p className="text-xs text-slate-500">This host will be copied to generated event occurrences.</p>
+          {state.fieldErrors?.hostUserId ? <p className="text-sm text-rose-600">{state.fieldErrors.hostUserId[0]}</p> : null}
         </div>
 
         <LocationPickerMap

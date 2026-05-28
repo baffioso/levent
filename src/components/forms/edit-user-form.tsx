@@ -8,15 +8,17 @@ import { INITIAL_FORM_STATE, type FormState } from "@/lib/action-state";
 type EditUserFormValues = {
   name: string;
   email: string;
+  canHost: boolean;
 };
 
 type EditUserFormProps = {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   submitLabel: string;
   values: EditUserFormValues;
+  showHostField?: boolean;
 };
 
-export function EditUserForm({ action, submitLabel, values }: EditUserFormProps) {
+export function EditUserForm({ action, submitLabel, values, showHostField = true }: EditUserFormProps) {
   const [state, formAction] = useActionState(action, INITIAL_FORM_STATE);
 
   return (
@@ -50,6 +52,21 @@ export function EditUserForm({ action, submitLabel, values }: EditUserFormProps)
           />
           {state.fieldErrors?.email ? <p className="text-sm text-rose-600">{state.fieldErrors.email[0]}</p> : null}
         </div>
+
+        {showHostField ? (
+          <label className="flex items-start gap-3 rounded-lg border border-slate-300 px-4 py-3 md:col-span-2">
+            <input
+              name="canHost"
+              type="checkbox"
+              defaultChecked={values.canHost}
+              className="mt-1 h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+            />
+            <span>
+              <span className="block text-sm font-medium text-slate-700">Can be selected as host</span>
+              <span className="block text-sm text-slate-500">Hosts can be assigned to events and recurring series.</span>
+            </span>
+          </label>
+        ) : null}
       </div>
 
       {state.error ? <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{state.error}</p> : null}

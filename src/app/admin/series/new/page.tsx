@@ -3,9 +3,11 @@ import { addMonths, format } from "date-fns";
 import { createSeriesAction } from "@/actions/event-actions";
 import { SeriesForm } from "@/components/forms/series-form";
 import { PageHeader } from "@/components/ui/page-header";
+import { getHostUsers } from "@/db/queries";
 
-export default function NewSeriesPage() {
+export default async function NewSeriesPage() {
   const today = new Date();
+  const hostOptions = await getHostUsers();
 
   return (
     <div className="space-y-8">
@@ -28,9 +30,11 @@ export default function NewSeriesPage() {
           locationNotes: "",
           locationLatitude: null,
           locationLongitude: null,
+          hostUserId: null,
           startDate: format(today, "yyyy-MM-dd"),
           endDate: format(addMonths(today, 3), "yyyy-MM-dd"),
         }}
+        hostOptions={hostOptions}
       />
     </div>
   );

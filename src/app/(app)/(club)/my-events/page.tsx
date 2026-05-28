@@ -37,6 +37,7 @@ export default async function MyEventsPage() {
                       {event.locationName} · {event.locationAddress}
                     </p>
                     <p>{event.attendeeCount} attending</p>
+                    {event.hostName ? <p>Host: {event.hostName}</p> : null}
                   </div>
                 </div>
 

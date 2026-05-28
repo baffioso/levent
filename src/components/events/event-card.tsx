@@ -14,6 +14,7 @@ type EventCardProps = {
     locationName: string;
     locationAddress: string;
     locationNotes: string;
+    hostName: string | null;
     status: "scheduled" | "cancelled";
     attendeeCount: number;
     attending: boolean;
@@ -43,6 +44,7 @@ export function EventCard({ event }: EventCardProps) {
               {event.locationName} · {event.locationAddress}
             </p>
             <p>{event.attendeeCount} attending</p>
+            {event.hostName ? <p>Host: {event.hostName}</p> : null}
           </div>
 
           <p className="max-w-2xl text-sm leading-6 text-slate-700">{event.description}</p>

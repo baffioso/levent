@@ -34,6 +34,7 @@ async function main() {
       email: "member@paddleclub.test",
       passwordHash,
       role: "member",
+      canHost: true,
     },
   ]);
 
@@ -60,6 +61,7 @@ async function main() {
     startDate: paddleStart.toISOString().slice(0, 10),
     endDate: addDays(paddleStart, 84).toISOString().slice(0, 10),
     createdByUserId: adminId,
+    hostUserId: memberId,
   });
 
   await db.insert(events).values([
@@ -75,6 +77,7 @@ async function main() {
       locationLatitude: 59.9078,
       locationLongitude: 10.7467,
       createdByUserId: adminId,
+      hostUserId: memberId,
       recurrenceSeriesId: seriesId,
     },
     {
@@ -89,6 +92,7 @@ async function main() {
       locationLatitude: 59.9281,
       locationLongitude: 10.7102,
       createdByUserId: adminId,
+      hostUserId: memberId,
     },
   ]);
 
@@ -99,7 +103,7 @@ async function main() {
 
   console.log("Seed completed.");
   console.log("Admin: admin@paddleclub.test / password123");
-  console.log("Member: member@paddleclub.test / password123");
+  console.log("Member/Host: member@paddleclub.test / password123");
 }
 
 main().catch((error) => {

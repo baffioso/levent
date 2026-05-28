@@ -42,6 +42,7 @@ export default async function EventDetailPage({
                 {event.locationName} · {event.locationAddress}
               </p>
               {event.locationNotes ? <p>Notes: {event.locationNotes}</p> : null}
+              {event.hostName ? <p>Host: {event.hostName}</p> : null}
               <p>{event.attendeeCount} members attending</p>
               {event.locationLatitude != null && event.locationLongitude != null ? (
                 <p>

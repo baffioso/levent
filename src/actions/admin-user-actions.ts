@@ -61,6 +61,7 @@ export async function createUserAction(
     email: parsed.data.email,
     passwordHash: await hashPassword(parsed.data.password),
     role: parsed.data.role,
+    canHost: parsed.data.canHost,
     active: true,
     forcePasswordChange: true,
   });
@@ -69,7 +70,7 @@ export async function createUserAction(
     actorUserId: admin.id,
     targetUserId: createdUserId,
     action: "create_user",
-    message: `Created ${parsed.data.role} user ${parsed.data.email}`,
+    message: `Created ${parsed.data.role} user ${parsed.data.email}${parsed.data.canHost ? " (host-enabled)" : ""}`,
   });
 
   revalidatePath("/admin");
@@ -118,12 +119,16 @@ export async function updateUserDetailsAction(
     .set({
       name: parsed.data.name,
       email: parsed.data.email,
+      canHost: parsed.data.canHost,
     })
     .where(eq(users.id, user.id));
 
   const changes = [
     user.name !== parsed.data.name ? `name: ${user.name} → ${parsed.data.name}` : null,
     user.email !== parsed.data.email ? `email: ${user.email} → ${parsed.data.email}` : null,
+    user.canHost !== parsed.data.canHost
+      ? `host status: ${user.canHost ? "enabled" : "disabled"} → ${parsed.data.canHost ? "enabled" : "disabled"}`
+      : null,
   ].filter(Boolean);
 
   if (changes.length > 0) {

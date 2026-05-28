@@ -2,10 +2,18 @@ import { alias } from "drizzle-orm/sqlite-core";
 import { and, asc, count, desc, eq, gte, like, or, sql } from "drizzle-orm";
 
 import { db } from "@/db";
-import { auditLogs, eventAttendees, events, recurrenceSeries, users, type AuditAction } from "@/db/schema";
+import {
+  auditLogs,
+  eventAttendees,
+  events,
+  recurrenceSeries,
+  users,
+  type AuditAction,
+} from "@/db/schema";
 
 export async function getUpcomingEvents(userId: string) {
   const now = new Date();
+  const host = alias(users, "event_host");
 
   const rows = await db
     .select({
@@ -21,12 +29,15 @@ export async function getUpcomingEvents(userId: string) {
       locationLongitude: events.locationLongitude,
       status: events.status,
       recurrenceSeriesId: events.recurrenceSeriesId,
+      hostUserId: host.id,
+      hostName: host.name,
       attendingUserId: eventAttendees.userId,
       attendeeCount: sql<number>`(
         select count(*) from ${eventAttendees} where ${eventAttendees.eventId} = ${events.id}
       )`.as("attendee_count"),
     })
     .from(events)
+    .leftJoin(host, eq(host.id, events.hostUserId))
     .leftJoin(
       eventAttendees,
       and(eq(eventAttendees.eventId, events.id), eq(eventAttendees.userId, userId)),
@@ -41,6 +52,8 @@ export async function getUpcomingEvents(userId: string) {
 }
 
 export async function getEventByIdForUser(eventId: string, userId: string) {
+  const host = alias(users, "event_detail_host");
+
   const row = await db
     .select({
       id: events.id,
@@ -55,12 +68,15 @@ export async function getEventByIdForUser(eventId: string, userId: string) {
       locationLongitude: events.locationLongitude,
       status: events.status,
       recurrenceSeriesId: events.recurrenceSeriesId,
+      hostUserId: host.id,
+      hostName: host.name,
       attendingUserId: eventAttendees.userId,
       attendeeCount: sql<number>`(
         select count(*) from ${eventAttendees} where ${eventAttendees.eventId} = ${events.id}
       )`.as("attendee_count"),
     })
     .from(events)
+    .leftJoin(host, eq(host.id, events.hostUserId))
     .leftJoin(
       eventAttendees,
       and(eq(eventAttendees.eventId, events.id), eq(eventAttendees.userId, userId)),
@@ -80,6 +96,7 @@ export async function getEventByIdForUser(eventId: string, userId: string) {
 
 export async function getMyEvents(userId: string) {
   const now = new Date();
+  const host = alias(users, "my_events_host");
 
   return db
     .select({
@@ -93,6 +110,8 @@ export async function getMyEvents(userId: string) {
       locationNotes: events.locationNotes,
       locationLatitude: events.locationLatitude,
       locationLongitude: events.locationLongitude,
+      hostUserId: host.id,
+      hostName: host.name,
       status: events.status,
       attendeeCount: sql<number>`(
         select count(*) from ${eventAttendees} where ${eventAttendees.eventId} = ${events.id}
@@ -100,11 +119,14 @@ export async function getMyEvents(userId: string) {
     })
     .from(eventAttendees)
     .innerJoin(events, eq(events.id, eventAttendees.eventId))
+    .leftJoin(host, eq(host.id, events.hostUserId))
     .where(and(eq(eventAttendees.userId, userId), gte(events.endsAt, now)))
     .orderBy(asc(events.startsAt));
 }
 
 export async function getAdminEvents() {
+  const host = alias(users, "admin_event_host");
+
   return db
     .select({
       id: events.id,
@@ -112,12 +134,14 @@ export async function getAdminEvents() {
       startsAt: events.startsAt,
       endsAt: events.endsAt,
       locationName: events.locationName,
+      hostName: host.name,
       status: events.status,
       attendeeCount: sql<number>`(
         select count(*) from ${eventAttendees} where ${eventAttendees.eventId} = ${events.id}
       )`.as("attendee_count"),
     })
     .from(events)
+    .leftJoin(host, eq(host.id, events.hostUserId))
     .orderBy(desc(events.startsAt));
 }
 
@@ -140,6 +164,8 @@ export async function getEventAttendees(eventId: string) {
 }
 
 export async function getSeriesList() {
+  const host = alias(users, "series_host_list");
+
   return db
     .select({
       id: recurrenceSeries.id,
@@ -149,6 +175,8 @@ export async function getSeriesList() {
       endTime: recurrenceSeries.endTime,
       locationLatitude: recurrenceSeries.locationLatitude,
       locationLongitude: recurrenceSeries.locationLongitude,
+      hostUserId: host.id,
+      hostName: host.name,
       startDate: recurrenceSeries.startDate,
       endDate: recurrenceSeries.endDate,
       active: recurrenceSeries.active,
@@ -157,6 +185,7 @@ export async function getSeriesList() {
       )`.as("generated_count"),
     })
     .from(recurrenceSeries)
+    .leftJoin(host, eq(host.id, recurrenceSeries.hostUserId))
     .orderBy(desc(recurrenceSeries.createdAt));
 }
 
@@ -166,6 +195,22 @@ export async function getSeriesById(seriesId: string) {
 
 export async function getUserById(userId: string) {
   return db.select().from(users).where(eq(users.id, userId)).get();
+}
+
+export async function getHostUsers(includeUserId?: string | null) {
+  return db
+    .select({
+      id: users.id,
+      name: users.name,
+      email: users.email,
+    })
+    .from(users)
+    .where(
+      includeUserId
+        ? or(and(eq(users.active, true), eq(users.canHost, true)), eq(users.id, includeUserId))
+        : and(eq(users.active, true), eq(users.canHost, true)),
+    )
+    .orderBy(asc(users.name), asc(users.email));
 }
 
 export async function getAdminUsers(filters?: {
@@ -198,6 +243,7 @@ export async function getAdminUsers(filters?: {
       name: users.name,
       email: users.email,
       role: users.role,
+      canHost: users.canHost,
       active: users.active,
       forcePasswordChange: users.forcePasswordChange,
       createdAt: users.createdAt,

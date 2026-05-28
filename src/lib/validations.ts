@@ -34,9 +34,29 @@ export const loginSchema = z.object({
 
 const passwordSchema = z.string().min(8, "Password must be at least 8 characters");
 
-export const editUserSchema = z.object({
+const booleanCheckbox = z.preprocess(
+  (value) => value === true || value === "on" || value === "true" || value === 1,
+  z.boolean(),
+);
+
+const optionalUserId = z.preprocess(
+  (value) => {
+    if (value === "" || value === null || value === undefined) {
+      return undefined;
+    }
+
+    return value;
+  },
+  z.uuid("Select a valid host").optional(),
+);
+
+export const editOwnProfileSchema = z.object({
   name: requiredText("Name"),
   email: z.email("Enter a valid email address").transform((value) => value.trim().toLowerCase()),
+});
+
+export const editUserSchema = editOwnProfileSchema.extend({
+  canHost: booleanCheckbox.default(false),
 });
 
 export const createUserSchema = editUserSchema.extend({
@@ -78,6 +98,7 @@ export const eventFormSchema = z
     locationNotes: z.string().trim().optional().default(""),
     locationLatitude: optionalCoordinate("Latitude", -90, 90),
     locationLongitude: optionalCoordinate("Longitude", -180, 180),
+    hostUserId: optionalUserId,
     status: z.enum(["scheduled", "cancelled"]).default("scheduled"),
   })
   .refine((data) => data.endsAt > data.startsAt, {
@@ -106,6 +127,7 @@ export const recurrenceSeriesFormSchema = z
     locationNotes: z.string().trim().optional().default(""),
     locationLatitude: optionalCoordinate("Latitude", -90, 90),
     locationLongitude: optionalCoordinate("Longitude", -180, 180),
+    hostUserId: optionalUserId,
     startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Start date is required"),
     endDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "End date is required"),
   })

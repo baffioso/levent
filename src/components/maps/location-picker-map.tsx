@@ -62,19 +62,26 @@ export function LocationPickerMap({
   );
   const [viewState, setViewState] = useState(initialViewState);
 
-  function updateCoordinates(longitude: number, latitude: number) {
+  function updateCoordinates(
+    longitude: number,
+    latitude: number,
+    options?: { centerMap?: boolean },
+  ) {
     const nextCoordinates = {
       latitude: Number(latitude.toFixed(6)),
       longitude: Number(longitude.toFixed(6)),
     };
 
     setCoordinates(nextCoordinates);
-    setViewState((current) => ({
-      ...current,
-      latitude: nextCoordinates.latitude,
-      longitude: nextCoordinates.longitude,
-      zoom: Math.max(current.zoom ?? DEFAULT_MAP_ZOOM, FOCUSED_MAP_ZOOM),
-    }));
+
+    if (options?.centerMap) {
+      setViewState((current) => ({
+        ...current,
+        latitude: nextCoordinates.latitude,
+        longitude: nextCoordinates.longitude,
+        zoom: Math.max(current.zoom ?? DEFAULT_MAP_ZOOM, FOCUSED_MAP_ZOOM),
+      }));
+    }
   }
 
   function setInputValue(inputId: string | undefined, value: string, onlyWhenEmpty = false) {
@@ -143,7 +150,7 @@ export function LocationPickerMap({
   }
 
   function handleSearchResultSelect(result: GeocodingResult) {
-    updateCoordinates(result.longitude, result.latitude);
+    updateCoordinates(result.longitude, result.latitude, { centerMap: true });
     setResults([]);
     setSearchError(null);
     setQuery(result.displayName);

@@ -9,6 +9,7 @@ type UserFormValues = {
   name: string;
   email: string;
   role: "admin" | "member";
+  canHost: boolean;
 };
 
 type UserFormProps = {
@@ -81,6 +82,19 @@ export function UserForm({ action, submitLabel, values }: UserFormProps) {
           </select>
           {state.fieldErrors?.role ? <p className="text-sm text-rose-600">{state.fieldErrors.role[0]}</p> : null}
         </div>
+
+        <label className="flex items-start gap-3 rounded-lg border border-slate-300 px-4 py-3 md:col-span-2">
+          <input
+            name="canHost"
+            type="checkbox"
+            defaultChecked={values.canHost}
+            className="mt-1 h-4 w-4 rounded border-slate-300 text-sky-600 focus:ring-sky-500"
+          />
+          <span>
+            <span className="block text-sm font-medium text-slate-700">Can be selected as host</span>
+            <span className="block text-sm text-slate-500">Hosts can be assigned to events and recurring series.</span>
+          </span>
+        </label>
       </div>
 
       {state.error ? <p className="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700">{state.error}</p> : null}

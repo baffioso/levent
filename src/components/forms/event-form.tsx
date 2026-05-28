@@ -16,6 +16,7 @@ type EventFormValues = {
   locationNotes: string;
   locationLatitude?: number | null;
   locationLongitude?: number | null;
+  hostUserId?: string | null;
   status: "scheduled" | "cancelled";
 };
 
@@ -23,9 +24,10 @@ type EventFormProps = {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   submitLabel: string;
   values: EventFormValues;
+  hostOptions: Array<{ id: string; name: string; email: string }>;
 };
 
-export function EventForm({ action, submitLabel, values }: EventFormProps) {
+export function EventForm({ action, submitLabel, values, hostOptions }: EventFormProps) {
   const [state, formAction] = useActionState(action, INITIAL_FORM_STATE);
 
   return (
@@ -139,6 +141,27 @@ export function EventForm({ action, submitLabel, values }: EventFormProps) {
             rows={3}
             className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-sky-500 focus:outline-none"
           />
+        </div>
+
+        <div className="space-y-2 md:col-span-2">
+          <label htmlFor="hostUserId" className="text-sm font-medium text-slate-700">
+            Host
+          </label>
+          <select
+            id="hostUserId"
+            name="hostUserId"
+            defaultValue={values.hostUserId ?? ""}
+            className="w-full rounded-lg border border-slate-300 px-3 py-2 focus:border-sky-500 focus:outline-none"
+          >
+            <option value="">No host assigned</option>
+            {hostOptions.map((host) => (
+              <option key={host.id} value={host.id}>
+                {host.name} ({host.email})
+              </option>
+            ))}
+          </select>
+          <p className="text-xs text-slate-500">Only users marked as hosts are shown here.</p>
+          {state.fieldErrors?.hostUserId ? <p className="text-sm text-rose-600">{state.fieldErrors.hostUserId[0]}</p> : null}
         </div>
 
         <LocationPickerMap

@@ -21,7 +21,9 @@ export default async function AccountProfilePage() {
         values={{
           name: user.name,
           email: user.email,
+          canHost: false,
         }}
+        showHostField={false}
       />
 
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">

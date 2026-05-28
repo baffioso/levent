@@ -115,9 +115,16 @@ export default async function AdminUsersPage({
                       {isSelf ? <div className="mt-1 text-xs font-medium text-sky-700">You</div> : null}
                     </td>
                     <td className="px-4 py-4">
-                      <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${user.role === "admin" ? "bg-violet-100 text-violet-700" : "bg-slate-200 text-slate-700"}`}>
-                        {user.role}
-                      </span>
+                      <div className="flex flex-wrap gap-2">
+                        <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${user.role === "admin" ? "bg-violet-100 text-violet-700" : "bg-slate-200 text-slate-700"}`}>
+                          {user.role}
+                        </span>
+                        {user.canHost ? (
+                          <span className="inline-flex rounded-full bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-700">
+                            host
+                          </span>
+                        ) : null}
+                      </div>
                     </td>
                     <td className="px-4 py-4">
                       <div className="flex flex-wrap gap-2">
