@@ -1,0 +1,1 @@
+ALTER TABLE `users` ADD `force_password_change` integer DEFAULT false NOT NULL;

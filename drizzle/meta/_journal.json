@@ -1,0 +1,41 @@
+{
+  "version": "7",
+  "dialect": "sqlite",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "6",
+      "when": 1779978306070,
+      "tag": "0000_stale_stryfe",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1779979791808,
+      "tag": "0001_colossal_puff_adder",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1779980027967,
+      "tag": "0002_tricky_doctor_strange",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1779980642133,
+      "tag": "0003_whole_champions",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1779982541174,
+      "tag": "0004_shocking_nocturne",
+      "breakpoints": true
+    }
+  ]
+}
